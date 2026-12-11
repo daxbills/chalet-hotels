@@ -1,0 +1,134 @@
+// Chalet Hotels schema (Milestone 3)
+// PK = primary key, FK = foreign key
+// Cardinality: each FK is many bookings to one parent row (N:1)
+// Milestone 3 added the `users` table and its one-to-one link to `guests`.
+
+Table bookings {
+  booking_id int [pk, increment, note: 'PK']
+  guest_id int [not null, note: 'FK to guests']
+  hotel_id int [not null, note: 'FK to hotels']
+  reserved_room_type varchar(2) [not null, note: 'FK to room_types']
+  assigned_room_type varchar(2) [null, note: 'FK to room_types (optional)']
+  meal_code varchar(2) [not null, note: 'FK to meal_plans']
+  country_code varchar(3) [null, note: 'FK to countries (optional)']
+  segment_id int [not null, note: 'FK to market_segments']
+  channel_id int [not null, note: 'FK to distribution_channels']
+  customer_type_id int [not null, note: 'FK to customer_types']
+  deposit_type_id int [not null, note: 'FK to deposit_types']
+  agent_id int [null, note: 'FK to agents (optional)']
+  status_id int [not null, note: 'FK to reservation_statuses']
+  arrival_date date [not null]
+  weekend_nights int [not null]
+  week_nights int [not null]
+  lead_time int [not null]
+  adults int [not null]
+  children int [not null]
+  babies int [not null]
+  is_repeated_guest boolean [not null]
+  previous_cancellations int [not null]
+  previous_bookings_not_canceled int [not null]
+  booking_changes int [not null]
+  days_in_waiting_list int [not null]
+  adr decimal(8,2) [not null]
+  parking_spaces int [not null]
+  special_requests int [not null]
+  status_date date [not null]
+}
+
+Table guests {
+  guest_id int [pk, increment, note: 'PK']
+  name varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  phone varchar(30) [not null]
+}
+
+// Milestone 3: application sign-in accounts.
+Enum user_role {
+  guest
+  admin
+}
+
+Table users {
+  user_id int [pk, increment, note: 'PK']
+  email varchar(150) [not null, unique]
+  password_hash varchar(255) [not null, note: 'bcrypt hash, never a plain password']
+  role user_role [not null, default: 'guest']
+  guest_id int [null, unique, note: 'FK to guests; NULL for administrators']
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: '''
+  A row is either an administrator (guest_id NULL) or a guest linked to one
+  row in `guests`. Enforced by chk_user_role:
+    (role = 'admin' AND guest_id IS NULL)
+     OR (role = 'guest' AND guest_id IS NOT NULL)
+
+  guest_id is UNIQUE, so a guest holds at most one account. MySQL permits
+  repeated NULLs in a unique index, so administrators are not restricted.
+  chk_user_email mirrors chk_guest_email on `guests`.
+  '''
+}
+
+Table hotels {
+  hotel_id int [pk, increment, note: 'PK']
+  hotel_name varchar(100) [not null, unique]
+}
+
+Table room_types {
+  room_type_code varchar(2) [pk, note: 'PK']
+}
+
+Table meal_plans {
+  meal_code varchar(2) [pk, note: 'PK']
+  description varchar(50) [not null]
+}
+
+Table countries {
+  country_code varchar(3) [pk, note: 'PK']
+}
+
+Table market_segments {
+  segment_id int [pk, increment, note: 'PK']
+  segment_name varchar(30) [not null, unique]
+}
+
+Table distribution_channels {
+  channel_id int [pk, increment, note: 'PK']
+  channel_name varchar(30) [not null, unique]
+}
+
+Table agents {
+  agent_id int [pk, note: 'PK']
+}
+
+Table customer_types {
+  customer_type_id int [pk, increment, note: 'PK']
+  type_name varchar(30) [not null, unique]
+}
+
+Table deposit_types {
+  deposit_type_id int [pk, increment, note: 'PK']
+  type_name varchar(30) [not null, unique]
+}
+
+Table reservation_statuses {
+  status_id int [pk, increment, note: 'PK']
+  status_name varchar(20) [not null, unique]
+}
+
+// Relationships: ">" = many-to-one (many bookings, one parent)
+Ref fk_bk_guest:    bookings.guest_id > guests.guest_id
+Ref fk_bk_hotel:    bookings.hotel_id > hotels.hotel_id
+Ref fk_bk_reserved: bookings.reserved_room_type > room_types.room_type_code
+Ref fk_bk_assigned: bookings.assigned_room_type > room_types.room_type_code
+Ref fk_bk_meal:     bookings.meal_code > meal_plans.meal_code
+Ref fk_bk_country:  bookings.country_code > countries.country_code
+Ref fk_bk_segment:  bookings.segment_id > market_segments.segment_id
+Ref fk_bk_channel:  bookings.channel_id > distribution_channels.channel_id
+Ref fk_bk_custtype: bookings.customer_type_id > customer_types.customer_type_id
+Ref fk_bk_deposit:  bookings.deposit_type_id > deposit_types.deposit_type_id
+Ref fk_bk_agent:    bookings.agent_id > agents.agent_id
+Ref fk_bk_status:   bookings.status_id > reservation_statuses.status_id
+
+// Milestone 3. "-" = one-to-one: a guest holds at most one account,
+// enforced by the UNIQUE index on users.guest_id.
+Ref fk_user_guest:  users.guest_id - guests.guest_id
