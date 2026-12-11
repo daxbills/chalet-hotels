@@ -1,0 +1,71 @@
+# Chalet Hotels, An Implementation of Online Booking Services
+
+
+Applied Database Technologies team project by Ethan Gray, Dax Bills and Cindy Tantowibowo.
+
+A MySQL database for a fictional hotel chain, Chalet Hotels, built from the Kaggle
+"Hotel booking" dataset. This milestone covers the schema, data cleaning and loading,
+integrity constraints, CRUD operations and application queries. The Streamlit web
+interface comes in the next milestone and will reuse `src/booking_service.py`.
+
+## Repository layout
+
+```
+.
+├── README.md
+├── requirements.txt
+├── .env.example              # copy to .env and fill in your MySQL credentials
+├── data/
+│   └── README.md             # where to download hotel_booking.csv
+├── docs/
+│   └── schema.dbml           # ER diagram source (paste into dbdiagram.io)
+├── sql/
+│   ├── schema.sql            # creates database, 12 tables, keys and constraints
+│   └── queries.sql           # 5 application-oriented queries
+├── src/
+│   ├── db.py                 # connection helper (reads .env)
+│   ├── load_data.py          # cleans the CSV, runs schema.sql, loads data, prints counts
+│   ├── booking_service.py    # CRUD functions the app will call (with input validation)
+│   ├── crud_demo.py          # Create / Read / Update / Delete demo with before/after output
+│   └── integrity_tests.py    # invalid-data cases that the design rejects
+```
+
+
+## Prerequisites
+
+```
+Python 3.9 or above
+MySQL 8.x   # Any local MySQL 8.x instance will work, Azure server is restricted to select IPs.
+```
+
+## Setup
+
+```
+git clone https://github.iu.edu/daxbills/Applied-Databases-Final-Project/
+cd Applied-Databases-Final-Project
+python3 -m venv venv      
+source venv/bin/activate     # On windows, do venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env   # fill in credentials
+```
+
+## RUN ONLY ONCE
+```
+python src/load_data.py    # running again will drop and rebuild entire schema
+```
+ Expected output: 119,203 records in bookings and 118,711 records in guests.
+
+## Run
+```
+python src/crud_demo.py
+python src/integrity_tests.py
+```
+
+
+## Queries (optional, for verification)
+Open sql/queries.sql in MySQL Workbench and execute
+
+
+## Data
+`data/hotel_booking.csv` is included in this repository. No separate download is needed.
+Source: Mojtaba (2021), *Hotel booking*, Kaggle. (Data in Brief, 2019)

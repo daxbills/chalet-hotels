@@ -1,0 +1,5 @@
+pandas>=2.0
+PyMySQL>=1.1
+python-dotenv>=1.0
+streamlit>=1.38
+bcrypt>=4.0
